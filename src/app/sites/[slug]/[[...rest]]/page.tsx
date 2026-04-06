@@ -8,12 +8,12 @@ import {
   buildToolMetadata,
   faqPageJsonLd,
 } from "@/lib/seo";
+import { toolPublicAbsoluteUrl } from "@/lib/paths";
 import {
   CALC_BREADCRUMB_LABELS,
   getToolFaqs,
   isToolSlug,
   SITE_TOOLS,
-  toolCanonicalUrl,
   type ToolSlug,
 } from "@/lib/site-config";
 
@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const title = CALC_TITLES[key] ?? base.title;
     return buildToolMetadata({
       title,
-      description: `${title}. ${base.description}`,
-      keywords: [...base.keywords, "онлайн калькулятор"],
+      description: base.description,
+      keywords: [...base.keywords, "онлайн калькулятор", key],
       slug,
       rest,
     });
@@ -84,7 +84,7 @@ export default async function SiteToolPage({ params }: PageProps) {
   const faqs = getToolFaqs(slugTyped, rest);
   const breadcrumbs = buildBreadcrumbs(slugTyped, rest);
 
-  const appUrl = toolCanonicalUrl(slugTyped, rest ?? []);
+  const appUrl = toolPublicAbsoluteUrl(slugTyped, rest ?? []);
   const jsonLdApp = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -128,7 +128,6 @@ export default async function SiteToolPage({ params }: PageProps) {
       <SiteShell
         slug={slugTyped}
         meta={meta}
-        restPath={rest}
         breadcrumbs={breadcrumbs}
         faqs={faqs}
       >

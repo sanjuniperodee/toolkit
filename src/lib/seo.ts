@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { toolPublicAbsoluteUrl } from "@/lib/paths";
 import type { ToolSlug } from "@/lib/site-config";
-import { getRootDomainFromEnv, toolCanonicalUrl } from "@/lib/site-config";
+import { getRootDomainFromEnv, SITE_TOOLS, TOOL_SUBDOMAINS } from "@/lib/site-config";
 
 export function siteOrigin(): string {
   return (
@@ -26,9 +27,8 @@ export function buildToolMetadata(opts: {
   rest?: string[];
 }): Metadata {
   const { title, description, keywords, slug, rest } = opts;
-  const canonical = isProductionCanonical()
-    ? toolCanonicalUrl(slug, rest ?? [])
-    : undefined;
+  const canonicalUrl = toolPublicAbsoluteUrl(slug, rest ?? []);
+  const useCanonical = isProductionCanonical();
   const base = metadataBaseUrl();
 
   return {
@@ -36,14 +36,14 @@ export function buildToolMetadata(opts: {
     title,
     description,
     keywords,
-    authors: [{ name: getRootDomainFromEnv() }],
+    authors: [{ name: "ToolKit" }],
     robots: { index: true, follow: true },
-    alternates: canonical ? { canonical } : undefined,
+    alternates: useCanonical ? { canonical: canonicalUrl } : undefined,
     openGraph: {
       type: "website",
       locale: "ru_RU",
-      url: canonical ?? `${base}/sites/${slug}${rest?.length ? `/${rest.join("/")}` : ""}`,
-      siteName: `Инструменты · ${getRootDomainFromEnv()}`,
+      url: useCanonical ? canonicalUrl : `${base}/sites/${slug}${rest?.length ? `/${rest.join("/")}` : ""}`,
+      siteName: "ToolKit",
       title,
       description,
     },
@@ -57,25 +57,48 @@ export function buildToolMetadata(opts: {
 
 export function organizationJsonLd() {
   const domain = getRootDomainFromEnv();
-  const url = siteOrigin();
+  const url = siteOrigin().replace(/\/$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: `Онлайн-инструменты ${domain}`,
-    url,
+    "@id": `${url}#organization`,
+    name: "ToolKit",
+    alternateName: `Онлайн-инструменты ${domain}`,
+    url: `${url}/`,
+    logo: `${url}/favicon.ico`,
     description:
       "Бесплатные онлайн-конвертеры и утилиты: изображения, PDF, документы, видео, аудио, OCR, QR-коды и калькуляторы.",
   };
 }
 
 export function websiteJsonLd() {
-  const url = siteOrigin();
+  const url = siteOrigin().replace(/\/$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Онлайн-инструменты и конвертеры",
-    url,
+    "@id": `${url}#website`,
+    name: "ToolKit",
+    url: `${url}/`,
     inLanguage: "ru-RU",
+    publisher: { "@id": `${url}#organization` },
+  };
+}
+
+/** Каталог инструментов на главной — ItemList для расширенного сниппета. */
+export function toolCatalogItemListJsonLd(): Record<string, unknown> {
+  const base = siteOrigin().replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Каталог онлайн-инструментов",
+    numberOfItems: TOOL_SUBDOMAINS.length,
+    itemListElement: TOOL_SUBDOMAINS.map((slug, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: SITE_TOOLS[slug].name,
+      url: `${base}/sites/${slug}`,
+      description: SITE_TOOLS[slug].description,
+    })),
   };
 }
 

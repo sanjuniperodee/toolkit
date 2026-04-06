@@ -5,10 +5,7 @@ import {
 } from "@/components/BreadcrumbNav";
 import type { SiteToolMeta, ToolSlug } from "@/lib/site-config";
 import { SITE_TOOLS, TOOL_SUBDOMAINS } from "@/lib/site-config";
-import {
-  getRootDomainFromEnv,
-  toolCanonicalUrl,
-} from "@/lib/site-config";
+import { getRootDomainFromEnv } from "@/lib/site-config";
 import { toolHref } from "@/lib/paths";
 import { TOOL_ICONS } from "@/lib/tool-icons";
 
@@ -16,7 +13,6 @@ type SiteShellProps = {
   slug: ToolSlug;
   meta: SiteToolMeta;
   children: React.ReactNode;
-  restPath?: string[];
   breadcrumbs: Crumb[];
   faqs: readonly { question: string; answer: string }[];
 };
@@ -25,12 +21,10 @@ export function SiteShell({
   slug,
   meta,
   children,
-  restPath,
   breadcrumbs,
   faqs,
 }: SiteShellProps) {
   const domain = getRootDomainFromEnv();
-  const canonical = toolCanonicalUrl(slug, restPath ?? []);
   const Icon = TOOL_ICONS[slug];
 
   return (
@@ -73,12 +67,6 @@ export function SiteShell({
           </div>
         </div>
 
-        <div className="card-elevated rounded-2xl border border-zinc-200/80 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-700/80 dark:text-zinc-300 sm:p-5">
-          <p className="font-medium text-teal-800 dark:text-teal-200/90">
-            Как пользоваться
-          </p>
-          <p className="mt-2 text-zinc-600 dark:text-zinc-400">{meta.seoLead}</p>
-        </div>
       </header>
 
       <AdSlot slot={`${slug}-top`} />
@@ -98,9 +86,6 @@ export function SiteShell({
         >
           Частые вопросы
         </h2>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Коротко по типичным вопросам — можно развернуть нужный пункт.
-        </p>
         <div className="mt-4 space-y-2">
           {faqs.map((faq) => (
             <details key={faq.question} className="faq-item group">
@@ -114,12 +99,8 @@ export function SiteShell({
       <AdSlot slot={`${slug}-bottom`} />
 
       <footer className="border-t border-zinc-200/90 pt-8 text-sm text-zinc-500 dark:border-zinc-800">
-        <p className="mb-2 font-semibold text-zinc-700 dark:text-zinc-300">
+        <p className="mb-4 font-semibold text-zinc-700 dark:text-zinc-300">
           Другие инструменты
-        </p>
-        <p className="mb-4 max-w-prose text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-          Перейдите на другой подраздел — обработка по-прежнему в браузере, без
-          регистрации.
         </p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {TOOL_SUBDOMAINS.filter((s) => s !== slug).map((s) => {
@@ -150,14 +131,6 @@ export function SiteShell({
             );
           })}
         </ul>
-        <details className="mt-6 rounded-xl border border-zinc-200/80 bg-zinc-50/50 px-3 py-2 text-xs text-zinc-500 dark:border-zinc-700/80 dark:bg-zinc-900/40 dark:text-zinc-400">
-          <summary className="cursor-pointer font-medium text-zinc-600 dark:text-zinc-300">
-            Канонический URL (SEO / продакшен)
-          </summary>
-          <p className="mt-2 break-all font-mono text-[11px] text-teal-800 dark:text-teal-300">
-            {canonical}
-          </p>
-        </details>
       </footer>
     </div>
   );

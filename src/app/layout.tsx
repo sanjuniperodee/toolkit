@@ -56,14 +56,6 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "/",
-    languages: {
-      "ru-RU": "/",
-      "ru-KZ": "/",
-      "kk-KZ": "/",
-      "en-US": "/",
-      "en-GB": "/",
-      "x-default": "/",
-    },
   },
 };
 
